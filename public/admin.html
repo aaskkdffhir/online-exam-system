@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instructor & Admin Portal - ExamPortal Pro</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- Admin Navigation -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="/admin.html" class="brand-logo">
+        <div class="brand-icon">🛠️</div>
+        <span>ExamPortal Instructor</span>
+      </a>
+
+      <div id="nav-user-section" style="display: flex; align-items: center; gap: 0.75rem;">
+        <!-- Populated by api.js -->
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <main class="main-content">
+    
+    <!-- Header Banner -->
+    <div class="card" style="margin-bottom: 2rem; background: linear-gradient(135deg, #312e81, #1e1b4b); color: white;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <span class="badge" style="background: rgba(255,255,255,0.2); color: white; margin-bottom: 0.5rem;">Administration Console</span>
+          <h1 style="font-size: 1.8rem; font-weight: 700;">Welcome, <span id="admin-greeting">Instructor</span></h1>
+          <p style="color: #c7d2fe; font-size: 0.92rem;">Manage assessments, build question banks, and review live student submissions.</p>
+        </div>
+        <div style="display: flex; gap: 0.6rem;">
+          <button onclick="openCreateExamModal()" class="btn btn-success">+ Create New Exam</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- System Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon blue">📋</div>
+        <div class="stat-info">
+          <h3 id="stat-total-exams">0</h3>
+          <p>Total Exams</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon indigo">❓</div>
+        <div class="stat-info">
+          <h3 id="stat-total-questions">0</h3>
+          <p>Questions in Bank</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon green">👥</div>
+        <div class="stat-info">
+          <h3 id="stat-total-students">0</h3>
+          <p>Registered Students</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon amber">📈</div>
+        <div class="stat-info">
+          <h3 id="stat-pass-rate">0%</h3>
+          <p>Overall Pass Rate</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon blue">💾</div>
+        <div class="stat-info">
+          <h3 id="stat-db-engine" style="font-size: 1.1rem;">PostgreSQL</h3>
+          <p>Active Database</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="tab-nav">
+      <button class="tab-btn active" data-tab="tab-exams" onclick="switchTab('tab-exams')">Exams Management</button>
+      <button class="tab-btn" data-tab="tab-questions" onclick="switchTab('tab-questions')">Question Bank Builder</button>
+      <button class="tab-btn" data-tab="tab-submissions" onclick="switchTab('tab-submissions')">Student Results & Submissions</button>
+      <button class="tab-btn" data-tab="tab-users" onclick="switchTab('tab-users')">User Directory</button>
+    </div>
+
+    <!-- Tab 1: Exams Management -->
+    <div id="tab-exams" class="tab-pane active">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+        <h2 style="font-size: 1.25rem; font-weight: 700;">Configured Examinations</h2>
+        <button onclick="openCreateExamModal()" class="btn btn-primary btn-sm">+ Add Examination</button>
+      </div>
+
+      <div class="table-responsive">
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Duration</th>
+              <th>Questions</th>
+              <th>Total Marks</th>
+              <th>Status</th>
+              <th>Submissions</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="admin-exams-table-body">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab 2: Question Bank Builder -->
+    <div id="tab-questions" class="tab-pane">
+      <div class="card" style="margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+          <div style="display: flex; align-items: center; gap: 1rem; flex: 1; min-width: 280px;">
+            <label for="question-exam-select" style="font-weight: 600; white-space: nowrap;">Select Exam:</label>
+            <select id="question-exam-select" class="form-control" onchange="onExamDropdownChange(this.value)">
+              <!-- Options populated by JS -->
+            </select>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <span id="q-counter-badge" class="badge badge-primary">0 Questions</span>
+            <button onclick="openAddQuestionModal()" class="btn btn-primary btn-sm">+ Add Question</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Question List Container -->
+      <div id="admin-questions-list">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- Tab 3: Student Results & Submissions -->
+    <div id="tab-submissions" class="tab-pane">
+      <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1.25rem;">Student Submissions</h2>
+      <div class="table-responsive">
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th>Student Name</th>
+              <th>Exam Title</th>
+              <th>Score</th>
+              <th>Percentage</th>
+              <th>Result</th>
+              <th>Submitted At</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="admin-submissions-tbody">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab 4: User Directory -->
+    <div id="tab-users" class="tab-pane">
+      <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1.25rem;">Registered Users</h2>
+      <div class="table-responsive">
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th>User ID</th>
+              <th>Full Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Registered Date</th>
+            </tr>
+          </thead>
+          <tbody id="admin-users-tbody">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Create / Edit Exam Modal -->
+  <div id="exam-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="exam-modal-title" class="modal-title">Create New Examination</h3>
+        <button onclick="API.closeModal('exam-modal')" class="modal-close">&times;</button>
+      </div>
+      <form id="exam-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="exam-title-input">Exam Title *</label>
+            <input type="text" id="exam-title-input" class="form-control" placeholder="e.g. Data Structures & Algorithms Midterm" required>
+          </div>
+
+          <div class="form-group">
+            <label for="exam-desc-input">Description / Syllabus</label>
+            <textarea id="exam-desc-input" class="form-control" placeholder="Brief outline of syllabus covered in this test"></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="exam-duration-input">Duration (Minutes) *</label>
+              <input type="number" id="exam-duration-input" class="form-control" min="1" max="300" value="30" required>
+            </div>
+            <div class="form-group">
+              <label for="exam-pass-input">Passing Marks *</label>
+              <input type="number" id="exam-pass-input" class="form-control" min="1" value="40" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="exam-marks-input">Total Marks (Will auto-sum from questions if higher)</label>
+            <input type="number" id="exam-marks-input" class="form-control" min="1" value="100">
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 1rem;">
+            <input type="checkbox" id="exam-publish-check" style="width: 18px; height: 18px;">
+            <label for="exam-publish-check" style="font-weight: 600; font-size: 0.92rem; margin: 0; cursor: pointer;">
+              Publish immediately (make visible to students)
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" onclick="API.closeModal('exam-modal')" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Examination</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Question Modal -->
+  <div id="question-modal" class="modal-overlay">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="question-modal-title" class="modal-title">Add Question</h3>
+        <button onclick="API.closeModal('question-modal')" class="modal-close">&times;</button>
+      </div>
+      <form id="question-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="q-text-input">Question Statement *</label>
+            <textarea id="q-text-input" class="form-control" placeholder="Enter the full question text here..." required></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="q-opt-a">Option A *</label>
+              <input type="text" id="q-opt-a" class="form-control" placeholder="First option" required>
+            </div>
+            <div class="form-group">
+              <label for="q-opt-b">Option B *</label>
+              <input type="text" id="q-opt-b" class="form-control" placeholder="Second option" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="q-opt-c">Option C *</label>
+              <input type="text" id="q-opt-c" class="form-control" placeholder="Third option" required>
+            </div>
+            <div class="form-group">
+              <label for="q-opt-d">Option D *</label>
+              <input type="text" id="q-opt-d" class="form-control" placeholder="Fourth option" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="q-correct-select">Correct Option *</label>
+              <select id="q-correct-select" class="form-control" required>
+                <option value="A">Option A</option>
+                <option value="B">Option B</option>
+                <option value="C">Option C</option>
+                <option value="D">Option D</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="q-marks-input">Marks Awarded *</label>
+              <input type="number" id="q-marks-input" class="form-control" min="1" max="100" value="10" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="q-exp-input">Explanation (Shown to students in review)</label>
+            <input type="text" id="q-exp-input" class="form-control" placeholder="Why is this answer correct?">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" onclick="API.closeModal('question-modal')" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Question</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Student Answer Sheet Modal -->
+  <div id="answer-sheet-modal" class="modal-overlay">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 class="modal-title">Student Answer Sheet Review</h3>
+        <button onclick="API.closeModal('answer-sheet-modal')" class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin-bottom: 1.25rem;">
+          <div style="margin-bottom: 0.35rem;">👤 <strong>Student:</strong> <span id="sheet-student-name"></span></div>
+          <div style="margin-bottom: 0.35rem;">📋 <strong>Exam:</strong> <span id="sheet-exam-title"></span></div>
+          <div style="margin-bottom: 0.35rem;">🎯 <strong>Score:</strong> <span id="sheet-score"></span></div>
+          <div style="margin-bottom: 0.35rem;">🏆 <strong>Outcome:</strong> <span id="sheet-status"></span></div>
+          <div>⚠️ <strong>Tab Switches Recorded:</strong> <span id="sheet-tab-switches"></span></div>
+        </div>
+
+        <h4 style="font-size: 1.05rem; margin-bottom: 0.75rem;">Responses Breakdown:</h4>
+        <div id="sheet-questions-list">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button onclick="API.closeModal('answer-sheet-modal')" class="btn btn-primary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>Online Examination Management System &bull; Instructor Administration Console</p>
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

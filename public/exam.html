@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Examination Hall - ExamPortal Pro</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body style="background: #f1f5f9;">
+
+  <!-- Exam Top Bar -->
+  <header class="navbar" style="position: sticky; top: 0; z-index: 100;">
+    <div class="nav-container" style="max-width: 1400px;">
+      <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <span style="font-size: 1.5rem;">📝</span>
+        <div>
+          <h2 id="exam-title-header" style="font-size: 1.15rem; font-weight: 700; color: var(--dark);">Online Examination</h2>
+          <span style="font-size: 0.78rem; color: var(--text-muted);">Proctored Live Session</span>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 1rem;">
+        <div id="timer-box" class="timer-box">
+          <span>⏱️</span>
+          <span id="timer-display">--:--</span>
+        </div>
+
+        <button onclick="promptSubmitConfirmation()" class="btn btn-success btn-sm">
+          Finish & Submit Exam
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-content" style="max-width: 1400px; padding-top: 1.25rem;">
+
+    <!-- Anti-Cheat Event Tracker Banner -->
+    <div id="anti-cheat-alert" class="anti-cheat-alert" style="display: none;">
+      <span>⚠️ <strong>Proctoring Notice:</strong> Window defocus / tab switch detected! Recorded count: <strong id="tab-switch-count">0</strong>. Please remain on this screen.</span>
+    </div>
+
+    <!-- Active Exam Main Layout -->
+    <div id="exam-main-layout" class="exam-layout">
+      
+      <!-- Question Section -->
+      <section>
+        <div class="question-card">
+          <div class="question-meta">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <span class="badge badge-primary" style="font-size: 0.88rem;">Question <span id="current-q-index">1</span> of <span id="total-q-count">10</span></span>
+            </div>
+            <div>
+              <span id="q-marks-tag" class="badge badge-slate">1 Mark</span>
+            </div>
+          </div>
+
+          <h3 id="question-statement" class="question-text">
+            Loading question text...
+          </h3>
+
+          <!-- Options Container -->
+          <div id="options-container" class="options-list">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Bottom Control Bar -->
+          <div class="question-nav-controls">
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <button id="btn-prev" onclick="prevQuestion()" class="btn btn-secondary">
+                ← Previous
+              </button>
+              <button onclick="clearAnswer()" class="btn btn-outline btn-sm">
+                Clear Answer
+              </button>
+              <button id="btn-review" onclick="toggleReview()" class="btn btn-secondary btn-sm" style="background: #fffbeb; border-color: #fde68a; color: #92400e;">
+                Mark for Review
+              </button>
+            </div>
+
+            <div>
+              <button id="btn-next" onclick="nextQuestion()" class="btn btn-primary">
+                Next Question →
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sidebar: Question Palette -->
+      <aside>
+        <div class="palette-card">
+          <div class="palette-title">Question Palette</div>
+          
+          <div id="palette-grid" class="palette-grid">
+            <!-- Numbered Buttons Populated by JS -->
+          </div>
+
+          <div class="palette-legend">
+            <div class="legend-item"><span class="legend-dot answered"></span> Answered</div>
+            <div class="legend-item"><span class="legend-dot review"></span> Marked for Review</div>
+            <div class="legend-item"><span class="legend-dot visited"></span> Visited (Not Answered)</div>
+            <div class="legend-item"><span class="legend-dot unvisited"></span> Not Visited</div>
+          </div>
+
+          <div style="margin-top: 1.25rem;">
+            <button onclick="promptSubmitConfirmation()" class="btn btn-success btn-block">
+              Submit Assessment
+            </button>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+
+    <!-- Post Exam Result Card (Shown after submit) -->
+    <section id="post-exam-result" class="card" style="display: none; max-width: 860px; margin: 1rem auto; padding: 2.5rem;">
+      <div style="text-align: center; margin-bottom: 2rem;">
+        <div style="font-size: 3rem; margin-bottom: 0.5rem;">🎉</div>
+        <h2 style="font-size: 1.8rem; font-weight: 800; color: var(--dark); margin-bottom: 0.25rem;">Examination Completed</h2>
+        <p id="res-exam-title" style="color: #64748b; font-size: 1.05rem;"></p>
+      </div>
+
+      <div class="stats-grid" style="margin-bottom: 2rem;">
+        <div class="stat-card">
+          <div class="stat-icon indigo">🎯</div>
+          <div class="stat-info">
+            <h3 id="res-score">-</h3>
+            <p>Score / Total</p>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon blue">📊</div>
+          <div class="stat-info">
+            <h3 id="res-percentage">0%</h3>
+            <p>Percentage</p>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon green">🏆</div>
+          <div class="stat-info">
+            <div id="res-status" style="margin-top: 0.25rem;"></div>
+            <p>Outcome</p>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon amber">🛡️</div>
+          <div class="stat-info">
+            <h3 id="res-tab-switches">0</h3>
+            <p>Tab Switches</p>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem;">
+        Detailed Question Review
+      </h3>
+      
+      <div id="res-questions-breakdown" style="margin-bottom: 2rem;">
+        <!-- Populated by JS -->
+      </div>
+
+      <div style="text-align: center;">
+        <a href="/dashboard.html" class="btn btn-primary btn-lg">Return to Student Dashboard →</a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Confirmation Submit Modal -->
+  <div id="submit-confirm-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Confirm Examination Submission</h3>
+        <button onclick="API.closeModal('submit-confirm-modal')" class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-bottom: 1.25rem; font-size: 0.95rem; color: #475569;">
+          Are you sure you want to finish and submit your exam? You cannot modify answers after submitting.
+        </p>
+
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin-bottom: 1.25rem;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.9rem;">
+            <span>✅ Answered Questions:</span>
+            <strong id="confirm-answered-count" style="color: var(--success);">0</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.9rem;">
+            <span>❓ Unanswered Questions:</span>
+            <strong id="confirm-unanswered-count" style="color: var(--danger);">0</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+            <span>🔖 Marked for Review:</span>
+            <strong id="confirm-reviewed-count" style="color: var(--warning);">0</strong>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button onclick="API.closeModal('submit-confirm-modal')" class="btn btn-secondary">Keep Working</button>
+        <button id="final-submit-btn" onclick="submitExam(false)" class="btn btn-success">Yes, Submit Now</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/exam.js"></script>
+</body>
+</html>

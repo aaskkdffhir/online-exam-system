@@ -1,0 +1,36 @@
+{
+  "name": "online-exam-system",
+  "version": "1.0.0",
+  "description": "Full-Stack Online Examination Management System built with HTML5, CSS3, JavaScript, Node.js, Express.js, PostgreSQL, REST API, and JWT Authentication",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "db:init": "node database/init-db.js"
+  },
+  "keywords": [
+    "online-exam",
+    "examination-system",
+    "nodejs",
+    "express",
+    "postgresql",
+    "jwt-auth",
+    "rest-api",
+    "html5",
+    "css3",
+    "javascript"
+  ],
+  "author": "",
+  "license": "MIT",
+  "type": "commonjs",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "morgan": "^1.12.1",
+    "pg": "^8.23.1",
+    "sqlite3": "^6.0.1"
+  }
+}

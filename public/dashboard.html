@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard - Online Examination System</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="/dashboard.html" class="brand-logo">
+        <div class="brand-icon">🎓</div>
+        <span>ExamPortal Pro</span>
+      </a>
+
+      <div id="nav-user-section" style="display: flex; align-items: center; gap: 0.75rem;">
+        <div class="user-badge">
+          <span>Loading session...</span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    
+    <!-- Student Header Banner -->
+    <div class="card" style="margin-bottom: 2rem; background: linear-gradient(135deg, #1e293b, #0f172a); color: white;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <span class="badge" style="background: rgba(255,255,255,0.15); color: white; margin-bottom: 0.5rem;">Student Portal</span>
+          <h1 style="font-size: 1.8rem; font-weight: 700;">Welcome back, <span id="student-greeting">Student</span></h1>
+          <p id="student-email-tag" style="color: #94a3b8; font-size: 0.92rem;"></p>
+        </div>
+        <div>
+          <a href="#available-exams-section" class="btn btn-primary">Take Next Exam ↓</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Student Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon blue">📚</div>
+        <div class="stat-info">
+          <h3 id="stat-available-exams">0</h3>
+          <p>Available Examinations</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon green">✍️</div>
+        <div class="stat-info">
+          <h3 id="stat-completed-exams">0</h3>
+          <p>Completed Attempts</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon indigo">🎯</div>
+        <div class="stat-info">
+          <h3 id="stat-avg-score">0%</h3>
+          <p>Average Score</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sections / Tabs -->
+    <div class="tab-nav">
+      <button class="tab-btn active" onclick="switchDashboardTab('tab-exams')">Available Examinations</button>
+      <button class="tab-btn" onclick="switchDashboardTab('tab-history')">My Exam History & Scorecards</button>
+    </div>
+
+    <!-- Tab 1: Available Exams -->
+    <div id="tab-exams" class="tab-pane active">
+      <div id="available-exams-section">
+        <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1.25rem;">Active Examinations</h2>
+        <div id="exams-list">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Past Attempts History -->
+    <div id="tab-history" class="tab-pane">
+      <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1.25rem;">My Submission Records</h2>
+      <div class="table-responsive">
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th>Exam Title</th>
+              <th>Marks Scored</th>
+              <th>Percentage</th>
+              <th>Result</th>
+              <th>Submitted At</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="results-tbody">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Instructions Modal Before Starting Exam -->
+  <div id="exam-instructions-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Examination Instructions</h3>
+        <button onclick="API.closeModal('exam-instructions-modal')" class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <h4 id="modal-exam-title" style="color: var(--primary); font-size: 1.15rem; margin-bottom: 0.75rem;">Exam Title</h4>
+        
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin-bottom: 1.25rem; font-size: 0.9rem;">
+          <div style="margin-bottom: 0.35rem;">⏱️ <strong>Time Allowed:</strong> <span id="modal-exam-duration">-</span></div>
+          <div style="margin-bottom: 0.35rem;">🎯 <strong>Total Marks:</strong> <span id="modal-exam-marks">-</span></div>
+          <div>✅ <strong>Passing Marks:</strong> <span id="modal-exam-pass">-</span></div>
+        </div>
+
+        <h5 style="font-size: 0.95rem; margin-bottom: 0.5rem;">Important Rules:</h5>
+        <ul style="padding-left: 1.25rem; font-size: 0.88rem; color: #475569; display: flex; flex-direction: column; gap: 0.4rem;">
+          <li>The countdown timer starts as soon as you enter the exam hall.</li>
+          <li><strong>Anti-Cheat Active:</strong> Switching browser tabs or minimizing the window is recorded.</li>
+          <li>Answers are saved automatically as you navigate between questions.</li>
+          <li>If the timer reaches 00:00, the exam will be automatically submitted.</li>
+        </ul>
+      </div>
+      <div class="modal-footer">
+        <button onclick="API.closeModal('exam-instructions-modal')" class="btn btn-secondary">Cancel</button>
+        <button id="modal-confirm-start-btn" class="btn btn-primary">I Understand, Start Now →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detailed Scorecard Review Modal -->
+  <div id="scorecard-modal" class="modal-overlay">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 class="modal-title">Examination Performance Scorecard</h3>
+        <button onclick="API.closeModal('scorecard-modal')" class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="text-align: center; margin-bottom: 1.5rem;">
+          <h3 id="scorecard-exam-title" style="font-size: 1.3rem;">Exam Title</h3>
+          <p style="color: #64748b; font-size: 0.9rem;">Student: <strong id="scorecard-student-name"></strong> &bull; Submitted: <span id="scorecard-submitted-at"></span></p>
+
+          <div id="scorecard-circle" class="score-circle">
+            <!-- Score percentage inserted here -->
+          </div>
+          <div id="scorecard-badge" style="margin-bottom: 0.5rem;"></div>
+          <div style="font-size: 0.85rem; color: #64748b;">Proctoring Note: Tab switches recorded: <strong id="scorecard-tab-switches">0</strong></div>
+        </div>
+
+        <h4 style="font-size: 1.05rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; margin-bottom: 1rem;">
+          Question Analysis & Answer Review
+        </h4>
+        <div id="scorecard-review-list">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button onclick="window.print()" class="btn btn-secondary">🖨️ Print Scorecard</button>
+        <button onclick="API.closeModal('scorecard-modal')" class="btn btn-primary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>Online Examination Management System &bull; Student Portal</p>
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/dashboard.js"></script>
+  <script>
+    function switchDashboardTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
+
+      event.target.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+    }
+  </script>
+</body>
+</html>

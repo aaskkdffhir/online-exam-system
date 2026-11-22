@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Online Examination Management System</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="/index.html" class="brand-logo">
+        <div class="brand-icon">🎓</div>
+        <span>ExamPortal Pro</span>
+      </a>
+
+      <div id="nav-user-section" style="display: flex; align-items: center; gap: 0.75rem;">
+        <button onclick="document.getElementById('auth-section').scrollIntoView({ behavior: 'smooth' })" class="btn btn-primary btn-sm">Sign In / Register</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content Container -->
+  <main class="main-content">
+    
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-tag">
+        <span>⚡ Modern Full-Stack Platform</span>
+      </div>
+      <h1>Secure Online Examination <span>Management System</span></h1>
+      <p>
+        A production-ready client-server assessment engine featuring automated evaluation, anti-cheat proctoring, real-time countdown timer, and role-based JWT authentication.
+      </p>
+
+      <div class="hero-actions">
+        <a id="hero-cta-btn" href="#auth-section" class="btn btn-primary btn-lg">Get Started Now →</a>
+        <button onclick="quickFill('student')" class="btn btn-secondary btn-lg">Test as Student</button>
+        <button onclick="quickFill('admin')" class="btn btn-outline btn-lg">Test as Instructor</button>
+      </div>
+
+      <!-- Tech Stack Badges -->
+      <div class="tech-pills">
+        <span class="tech-pill">🌐 HTML5 & CSS3</span>
+        <span class="tech-pill">⚡ Vanilla JavaScript ES6+</span>
+        <span class="tech-pill">🟢 Node.js & Express.js</span>
+        <span class="tech-pill">🐘 PostgreSQL / Relational DB</span>
+        <span class="tech-pill">🔒 JWT Authentication</span>
+        <span class="tech-pill">🔄 RESTful API Architecture</span>
+        <span class="tech-pill">📱 Responsive Web Design</span>
+      </div>
+    </section>
+
+    <!-- Key Architecture & Features Section -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon blue">⏱️</div>
+        <div class="stat-info">
+          <h3>Real-Time</h3>
+          <p>Live countdown timer with automated exam submission on time expiry</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon indigo">🛡️</div>
+        <div class="stat-info">
+          <h3>Anti-Cheat</h3>
+          <p>Tab-switch and window-blur proctoring event monitor</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon green">📊</div>
+        <div class="stat-info">
+          <h3>Instant Scorecards</h3>
+          <p>Automated grading with percentage, marks, and question breakdown</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon amber">🛠️</div>
+        <div class="stat-info">
+          <h3>Instructor CRUD</h3>
+          <p>Create exams, manage question banks, and review student answer sheets</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Auth Section (Sign In & Registration) -->
+    <section id="auth-section" class="auth-box">
+      <div class="auth-tabs">
+        <div id="tab-login" class="auth-tab active" onclick="setAuthMode('login')">Sign In</div>
+        <div id="tab-register" class="auth-tab" onclick="setAuthMode('register')">Register</div>
+      </div>
+
+      <h2 id="auth-card-title" style="font-size: 1.35rem; margin-bottom: 0.5rem; text-align: center;">Welcome Back</h2>
+      <p style="text-align: center; color: #64748b; font-size: 0.9rem; margin-bottom: 1.5rem;">Access your examinations and test analytics</p>
+
+      <form id="auth-form">
+        <!-- Extra fields for registration -->
+        <div id="register-fields" style="display: none;">
+          <div class="form-group">
+            <label for="auth-name">Full Name</label>
+            <input type="text" id="auth-name" class="form-control" placeholder="e.g. John Doe">
+          </div>
+
+          <div class="form-group">
+            <label for="auth-role">Account Type</label>
+            <select id="auth-role" class="form-control">
+              <option value="student">Student (Take examinations & view scorecards)</option>
+              <option value="admin">Instructor / Admin (Create exams & manage questions)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="auth-email">Email Address</label>
+          <input type="email" id="auth-email" class="form-control" placeholder="name@example.com" required>
+        </div>
+
+        <div class="form-group">
+          <label for="auth-password">Password</label>
+          <input type="password" id="auth-password" class="form-control" placeholder="••••••••" required minlength="6">
+        </div>
+
+        <button type="submit" id="auth-submit-btn" class="btn btn-primary btn-block btn-lg" style="margin-top: 0.5rem;">
+          Sign In to Portal
+        </button>
+      </form>
+
+      <!-- Pre-configured Demo Accounts for Evaluator -->
+      <div class="demo-credentials-box">
+        <h4>🔑 Quick One-Click Demo Logins:</h4>
+        <div class="demo-btn-group">
+          <button type="button" onclick="quickFill('student')" class="btn btn-outline btn-sm" style="flex: 1;">
+            👤 Student Login
+          </button>
+          <button type="button" onclick="quickFill('admin')" class="btn btn-outline btn-sm" style="flex: 1;">
+            👨‍🏫 Instructor Login
+          </button>
+        </div>
+        <p style="font-size: 0.75rem; color: #64748b; margin-top: 0.5rem; text-align: center;">
+          Pre-seeded with questions, answer keys, and sample assessments!
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>Online Examination Management System &bull; Built with HTML5, CSS3, JavaScript, Node.js, Express & PostgreSQL</p>
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+</body>
+</html>
