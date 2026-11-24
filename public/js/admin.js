@@ -54,12 +54,17 @@ async function loadDashboardStats() {
     const data = await API.get('/stats/dashboard');
     const s = data.stats;
 
-    document.getElementById('stat-total-exams').textContent = s.totalExams;
-    document.getElementById('stat-total-questions').textContent = s.totalQuestions;
-    document.getElementById('stat-total-students').textContent = s.totalStudents;
-    document.getElementById('stat-total-submissions').textContent = s.totalSubmissions;
-    document.getElementById('stat-pass-rate').textContent = `${s.passRate}%`;
-    document.getElementById('stat-db-engine').textContent = s.databaseDriver;
+    const setIf = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    };
+
+    setIf('stat-total-exams', s.totalExams);
+    setIf('stat-total-questions', s.totalQuestions);
+    setIf('stat-total-students', s.totalStudents);
+    setIf('stat-total-submissions', s.totalSubmissions);
+    setIf('stat-pass-rate', `${s.passRate}%`);
+    setIf('stat-db-engine', s.databaseDriver);
   } catch (error) {
     console.error('Stats error:', error);
   }

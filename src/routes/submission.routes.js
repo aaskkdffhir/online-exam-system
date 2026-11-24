@@ -11,7 +11,8 @@ router.post('/exams/:examId/submit', verifyToken, async (req, res) => {
   try {
     const examId = req.params.examId;
     const userId = req.user.id;
-    const { answers = {}, tab_switches = 0 } = req.body;
+    const { answers = {}, tab_switches = 0, tabSwitches = 0 } = req.body;
+    const tabSwitchCount = parseInt(tab_switches || tabSwitches, 10) || 0;
 
     // 1. Fetch exam details
     const examRes = await db.query('SELECT * FROM exams WHERE id = $1', [examId]);
@@ -67,7 +68,6 @@ router.post('/exams/:examId/submit', verifyToken, async (req, res) => {
 
     const percentage = maxMarks > 0 ? parseFloat(((totalScore / maxMarks) * 100).toFixed(2)) : 0.00;
     const passed = totalScore >= exam.passing_marks;
-    const tabSwitchCount = parseInt(tab_switches, 10) || 0;
     const answersJson = JSON.stringify(answers);
 
     // 4. Save into database
